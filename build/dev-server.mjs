@@ -33,28 +33,8 @@ const manifestNear = (dir) => {
   }
 };
 
-/**
- * The bundle the shell provides at runtime.
- *
- * In a deployment it is loaded as a separate script and every module shares one
- * copy. Locally we serve the very same file, rather than bundling it into this
- * one, so dev behaves like production.
- *
- * Bundling it instead does not work: perun-core's package entry is a full,
- * code-split application, and the chunks it lazy-loads are not published -- a
- * dev-bundled copy dies on `Loading chunk 304 failed` partway through its own
- * bootstrap.
- *
- * A sibling checkout wins over the installed package when one is present. Two
- * reasons, and the first is not a convenience: perun-core code-splits with
- * chunkFilename '[name].perun-core.js', but only the entry chunk is committed,
- * so the installed package asks for chunks that were never published. A local
- * build has them. The second is the dev loop -- rebuild perun-core next door
- * and reload this page, with no publish and no reinstall in between.
- *
- * The checkout is also the fallback when the package is not installed at all,
- * which is the state of any machine that cannot reach gitlab.prtech.mk.
- */
+// Served as a separate script, as in a deployment, not bundled in. A sibling checkout wins over
+// the install, so a rebuild next door shows up on reload.
 const vendorBundle = (name, from, sibling) => {
   const local = sibling && path.resolve(root, '..', sibling);
 
