@@ -7,16 +7,16 @@ stages:
 before_script:
   - pwd
   - echo $K9S_SECRET_GITLABCI_TOKEN
-  - echo $CI_BUILD_REF_NAME
+  - echo $CI_COMMIT_REF_NAME
   - git remote -v
   - git reset --hard HEAD
   - git stash
-  - git pull origin $CI_BUILD_REF_NAME
+  - git pull origin $CI_COMMIT_REF_NAME
 
 after_script:
   - git reset --hard HEAD
   - git stash
-  - git pull origin $CI_BUILD_REF_NAME
+  - git pull origin $CI_COMMIT_REF_NAME
 
 1_npm_install_test_build:
   stage: 1_linter
@@ -103,7 +103,6 @@ after_script:
   script:  
     - pwd
     - echo $GITLAB_TOKEN_FR
-    - echo $CI_BUILD_TOKEN
     - echo $CI_JOB_TOKEN
     - cd $CI_PROJECT_DIR/
     - git reset --hard HEAD
@@ -127,7 +126,7 @@ after_script:
   script:
     - cd $CI_PROJECT_DIR/
     - cd backend
-    - mvn sonar:sonar -Dsonar.analysis.mode=preview -Dsonar.projectName=$CI_PROJECT_NAME -Dsonar.gitlab.commit_sha=$CI_BUILD_REF -Dsonar.gitlab.ref_name=$CI_BUILD_REF_NAME -Dsonar.gitlab.project_id=$CI_PROJECT_ID
+    - mvn sonar:sonar -Dsonar.analysis.mode=preview -Dsonar.projectName=$CI_PROJECT_NAME -Dsonar.gitlab.commit_sha=$CI_COMMIT_SHA -Dsonar.gitlab.ref_name=$CI_COMMIT_REF_NAME -Dsonar.gitlab.project_id=$CI_PROJECT_ID
   when: manual
 
 2_perun-sonarqube_backend_publish:
@@ -135,7 +134,7 @@ after_script:
   script:
     - cd $CI_PROJECT_DIR/
     - cd backend
-    - mvn sonar:sonar -Dsonar.analysis.mode=publish -Dsonar.projectName=$CI_PROJECT_NAME -Dsonar.gitlab.commit_sha=$CI_BUILD_REF -Dsonar.gitlab.ref_name=$CI_BUILD_REF_NAME -Dsonar.gitlab.project_id=$CI_PROJECT_ID -Donar.gitlab.user_token access=a18878c7b5beb401ce2f847537c296b46a3902b8 
+    - mvn sonar:sonar -Dsonar.analysis.mode=publish -Dsonar.projectName=$CI_PROJECT_NAME -Dsonar.gitlab.commit_sha=$CI_COMMIT_SHA -Dsonar.gitlab.ref_name=$CI_COMMIT_REF_NAME -Dsonar.gitlab.project_id=$CI_PROJECT_ID -Donar.gitlab.user_token access=a18878c7b5beb401ce2f847537c296b46a3902b8 
   environment:
     name: $CI_COMMIT_REF_NAME
   only:
@@ -146,7 +145,7 @@ after_script:
 3_sonarqube_frontend:
   stage: 4_sonarqube
   script:
-    - sonar-scanner -Dsonar.sources=. -Dsonar.projectKey=$CI_PROJECT_NAME -Dsonar.analysis.mode=preview -Dsonar.login=a02003f1f8f90382d7570b57a85c00c38132f85f -Dsonar.branch=$CI_BUILD_REF_NAME -Dsonar.projectName=$CI_PROJECT_NAME -Dsonar.gitlab.commit_sha=$CI_BUILD_REF -Dsonar.gitlab.ref_name=$CI_BUILD_REF_NAME -Dsonar.gitlab.project_id=$CI_PROJECT_ID
-    - sonar-scanner -Dsonar.sources=. -Dsonar.projectKey=$CI_PROJECT_NAME -Dsonar.analysis.mode=publish -Dsonar.login=a02003f1f8f90382d7570b57a85c00c38132f85f -Dsonar.branch=$CI_BUILD_REF_NAME -Dsonar.projectName=$CI_PROJECT_NAME
+    - sonar-scanner -Dsonar.sources=. -Dsonar.projectKey=$CI_PROJECT_NAME -Dsonar.analysis.mode=preview -Dsonar.login=a02003f1f8f90382d7570b57a85c00c38132f85f -Dsonar.branch=$CI_COMMIT_REF_NAME -Dsonar.projectName=$CI_PROJECT_NAME -Dsonar.gitlab.commit_sha=$CI_COMMIT_SHA -Dsonar.gitlab.ref_name=$CI_COMMIT_REF_NAME -Dsonar.gitlab.project_id=$CI_PROJECT_ID
+    - sonar-scanner -Dsonar.sources=. -Dsonar.projectKey=$CI_PROJECT_NAME -Dsonar.analysis.mode=publish -Dsonar.login=a02003f1f8f90382d7570b57a85c00c38132f85f -Dsonar.branch=$CI_COMMIT_REF_NAME -Dsonar.projectName=$CI_PROJECT_NAME
   when: manual
 
